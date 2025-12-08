@@ -14,7 +14,18 @@ use std::collections::HashMap;
 // If some words have the same frequency, return them in alphabetical order.
 
 pub fn word_frequencies(text: &str) -> Vec<(String, usize)> {
-    !unimplemented!()
+    let mut word_frequencies: Vec<(String, usize)> = Vec::new();
+    let mut counter_frequencies = HashMap::new();
+    text.split_whitespace().for_each(|word| {
+        let freq = counter_frequencies.entry(word.to_lowercase()).or_insert(0);
+        *freq += 1;
+    });
+    for (word, freq) in counter_frequencies {
+        word_frequencies.push((word, freq));
+    }
+    word_frequencies
+        .sort_by(|(word1, freq1), (word2, freq2)| freq2.cmp(freq1).then(word1.cmp(word2)));
+    word_frequencies
 }
 
 // ----- 2 --------------------------------------
@@ -26,7 +37,20 @@ pub fn word_frequencies(text: &str) -> Vec<(String, usize)> {
 // If some letters have the same frequency, return them in alphabetical order.
 
 pub fn top_k_most_common_letters(text: &str, k: usize) -> Vec<(char, usize)> {
-    !unimplemented!()
+    let mut char_frequencies: Vec<(char, usize)> = Vec::new();
+    let mut counter_frequencies = HashMap::new();
+    text.chars().for_each(|char| {
+        if char.is_alphabetic() {
+            let freq = counter_frequencies.entry(char.to_ascii_lowercase()).or_insert(0);
+            *freq += 1;
+        }
+    });
+    for (char, freq) in counter_frequencies {
+        char_frequencies.push((char, freq));
+    }
+    char_frequencies
+        .sort_by(|(char1, freq1), (char2, freq2)| freq2.cmp(freq1).then(char1.cmp(char2)));
+    char_frequencies[..k].to_vec()
 }
 
 // CLOSURES
@@ -41,7 +65,10 @@ pub fn top_k_most_common_letters(text: &str, k: usize) -> Vec<(char, usize)> {
 // You must use closures in filtering and sorting.
 
 pub fn filter_and_sort_names(names: Vec<String>, minimum_length: usize) -> Vec<String> {
-    !unimplemented!()
+    let mut filtered_name: Vec<String> =
+        names.iter().filter(|name| name.len() >= minimum_length).cloned().collect();
+    filtered_name.sort_by_key(|name1| name1.to_ascii_lowercase());
+    filtered_name
 }
 
 // ----- 4 --------------------------------------
@@ -52,5 +79,13 @@ pub fn filter_and_sort_names(names: Vec<String>, minimum_length: usize) -> Vec<S
 // - Returns the grouped map, sorted internally by student names.
 
 pub fn group_students_by_grade(students: Vec<(String, u32)>) -> HashMap<u32, Vec<String>> {
-    !unimplemented!()
+    let mut grouped_map: HashMap<u32, Vec<String>> = HashMap::new();
+    students.iter().for_each(|(student_name, grade)| {
+        let vec_names = grouped_map.entry(*grade).or_default();
+        vec_names.push(student_name.clone());
+    });
+    grouped_map
+        .iter_mut()
+        .for_each(|(_, vec_names)| vec_names.sort_by_key(|name1| name1.to_ascii_lowercase()));
+    grouped_map
 }

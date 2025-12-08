@@ -25,6 +25,8 @@ The Doom Slayer
     (0..10).for_each(|_| {
         let frequencies = word_frequencies(dogma);
 
+        println!("{}", frequencies.len());
+
         assert_eq!(frequencies[0], ("the".to_string(), 8));
         assert_eq!(frequencies[1], ("first".to_string(), 3));
         assert_eq!(frequencies[2], ("he".to_string(), 3));
