@@ -22,6 +22,46 @@ use std::rc::Rc;
 
 // IMPLEMENT HERE:
 
+pub struct BinaryTreeNode {
+    value: i32,
+    left_child: Option<Box<BinaryTreeNode>>,
+    right_child: Option<Box<BinaryTreeNode>>,
+}
+
+impl BinaryTreeNode {
+    pub fn new(value: i32) -> BinaryTreeNode {
+        BinaryTreeNode {
+            value,
+            left_child: None,
+            right_child: None,
+        }
+    }
+    pub fn with_children(
+        value: i32,
+        left_child: BinaryTreeNode,
+        right_child: BinaryTreeNode,
+    ) -> BinaryTreeNode {
+        BinaryTreeNode {
+            value,
+            left_child: Some(Box::new(left_child)),
+            right_child: Some(Box::new(right_child)),
+        }
+    }
+
+    pub fn sum(&self) -> i32 {
+        let mut sum = self.value;
+        sum += match self.left_child.as_ref() {
+            Some(node) => node.sum(),
+            None => 0,
+        };
+        sum += match self.right_child.as_ref() {
+            Some(node) => node.sum(),
+            None => 0,
+        };
+        sum
+    }
+}
+
 // Rc
 // ================================================================================================
 
@@ -43,9 +83,44 @@ use std::rc::Rc;
 
 // IMPLEMENT HERE:
 
+pub struct Package {
+    name: String,
+    dependencies: Vec<Rc<Package>>,
+}
+
+impl Package {
+    pub fn new(name: &str) -> Self {
+        Self {
+            name: String::from(name),
+            dependencies: Vec::new(),
+        }
+    }
+    pub fn with_dependencies(name: &str, dependencies: Vec<Rc<Package>>) -> Self {
+        Self { name: String::from(name), dependencies }
+    }
+    pub fn list_dependencies(&self) -> Vec<String> {
+        let mut list_dep: Vec<String> = Vec::new();
+        self.node_dependencies(&mut list_dep);
+        list_dep
+    }
+
+    fn node_dependencies(&self, list_dep: &mut Vec<String>) {
+        self.dependencies.iter().for_each(|pack| {
+            list_dep.push(pack.name.clone());
+            pack.node_dependencies(list_dep);
+        })
+    }
+}
+
 #[test]
 fn test_list_dependencies() {
-    // IMPLEMENT HERE:
+    let package_main = Rc::new(Package::new("main"));
+    let package_first =
+        Rc::new(Package::with_dependencies("first", vec![Rc::clone(&package_main)]));
+    let package_second =
+        Rc::new(Package::with_dependencies("second", vec![Rc::clone(&package_main)]));
+    assert!(package_first.list_dependencies().contains(&String::from("main")));
+    assert!(package_second.list_dependencies().contains(&String::from("main")));
 }
 
 // RefCell
@@ -60,19 +135,19 @@ fn test_list_dependencies() {
 
 // IMPLEMENT HERE:
 pub struct SharedCounter {
-    value: i32,
+    value: RefCell<i32>,
 }
 
 impl SharedCounter {
     pub fn new() -> Self {
-        !unimplemented!()
+        SharedCounter { value: RefCell::new(0) }
     }
 
     pub fn increment(&self) {
-        !unimplemented!()
+        *self.value.borrow_mut() += 1;
     }
 
     pub fn get(&self) -> i32 {
-        !unimplemented!()
+        *self.value.borrow()
     }
 }
