@@ -16,7 +16,7 @@ TASKS_TO_ANALYZE += c3_ownership_and_memory
 # ---------------------
 TASKS_TO_ANALYZE += c5_collections
 # ---------------------
-# TASKS_TO_ANALYZE += c6_error_handling_tests_docs
+TASKS_TO_ANALYZE += c6_error_handling_tests_docs
 # ---------------------
 # TASKS_TO_ANALYZE += c7_generics_traits_lifetimes
 # ---------------------

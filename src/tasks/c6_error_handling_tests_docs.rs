@@ -8,7 +8,12 @@
 // character of a string or an error message "Empty string" if the string is empty.
 
 pub fn first_char(text: &str) -> Result<char, String> {
-    !unimplemented!()
+    if text.is_empty() {
+        Err("Empty string".to_string())
+    } else {
+        let mut chars_in_text = text.chars();
+        Ok(chars_in_text.next().unwrap())
+    }
 }
 
 // ----- 2 --------------------------------------
@@ -17,7 +22,20 @@ pub fn first_char(text: &str) -> Result<char, String> {
 // be parsed (if it is not an integer) return the `Err("Invalid number")` result.
 
 pub fn read_numbers_from_str(line: &str) -> Result<Vec<i32>, String> {
-    !unimplemented!()
+    let values: Vec<&str> = line.split_whitespace().collect();
+    let mut res = Vec::new();
+    let mut flag = false;
+    for value in &values {
+        match value.parse::<i32>() {
+            Ok(num) => res.push(num),
+            Err(_) => flag = true,
+        }
+    }
+    if flag {
+        Err("Invalid number".to_string())
+    } else {
+        Ok(res)
+    }
 }
 
 // OPTION
@@ -43,7 +61,10 @@ impl UserProfile {
     }
 
     pub fn get_email_domain(&self) -> Option<String> {
-        !unimplemented!()
+        match &self.email {
+            Some(email) => email.find("@").map(|idx| email[idx + 1..].to_string()),
+            None => None,
+        }
     }
 }
 
@@ -62,7 +83,23 @@ fn factorial(n: u32) -> u64 {
 
 #[cfg(test)]
 mod factorial_tests {
-    // IMPLEMENT HERE:
+
+    use crate::tasks::c6_error_handling_tests_docs::factorial;
+
+    #[test]
+    fn test_factorial_0() {
+        assert_eq!(factorial(0), 1);
+    }
+
+    #[test]
+    fn test_factorial_1() {
+        assert_eq!(factorial(1), 1);
+    }
+
+    #[test]
+    fn test_factorial_6() {
+        assert_eq!(factorial(6), 720);
+    }
 }
 
 // ----- 5 --------------------------------------
@@ -74,7 +111,7 @@ fn is_prime(number: u64) -> bool {
         return false;
     }
     for divisor in 2..=((number as f64).sqrt() as u64) {
-        if number % divisor == 0 {
+        if number.is_multiple_of(divisor) {
             return false;
         }
     }
@@ -83,7 +120,21 @@ fn is_prime(number: u64) -> bool {
 
 #[cfg(test)]
 mod prime_tests {
-    // IMPLEMENT HERE:
+    use crate::tasks::c6_error_handling_tests_docs::is_prime;
+
+    #[test]
+    fn test_prime() {
+        assert!(is_prime(2));
+        assert!(is_prime(29));
+        assert!(is_prime(397));
+    }
+
+    #[test]
+    fn test_no_prime() {
+        assert!(!is_prime(1));
+        assert!(!is_prime(35));
+        assert!(!is_prime(144));
+    }
 }
 
 // WRITING DOCS
@@ -103,6 +154,19 @@ mod prime_tests {
 // - Additionally white the usage example for the `TemperatureLog` in the high-level docs.
 // - For the `average` method additionally write an example of its usage.
 
+/// Stores information about daily temperatures for the city.
+///
+/// ### Example:
+///
+/// ```
+/// use crate::tasks::c6_error_handling_tests_docs::TemperatureLog;
+/// let mut saratov_weather = TemperatureLog::new("Saratov");
+/// saratov_weather.add_reading(2.0);
+/// saratov_weather.add_reading(1.0);
+/// saratov_weather.add_reading(0.0);
+/// saratov_weather.add_reading(-2.0);
+/// assert_eq!(saratov_weather.average(), 0.25);
+/// ```
 #[allow(dead_code)]
 pub struct TemperatureLog {
     pub city: String,
@@ -111,6 +175,14 @@ pub struct TemperatureLog {
 
 #[allow(dead_code)]
 impl TemperatureLog {
+    /// Creates a new structure throughout the city.
+    ///
+    /// ### Example:
+    ///
+    /// ```
+    /// use crate::tasks::c6_error_handling_tests_docs::TemperatureLog;
+    /// let mut saratov_weather = TemperatureLog::new("Saratov");
+    /// ```
     pub fn new(city: &str) -> Self {
         Self {
             city: city.to_string(),
@@ -118,10 +190,36 @@ impl TemperatureLog {
         }
     }
 
+    ///
+    /// Adds a new weather value.
+    ///
+    /// ### Example:
+    ///
+    /// ```
+    /// use crate::tasks::c6_error_handling_tests_docs::TemperatureLog;
+    /// let mut saratov_weather = TemperatureLog::new("Saratov");
+    /// saratov_weather.add_reading(2.0);
+    /// ```
     pub fn add_reading(&mut self, value: f64) {
         self.readings.push(value);
     }
 
+    /// Gives the average temperature for a specific city.
+    ///
+    /// ### Example:
+    ///
+    /// ```
+    /// use crate::tasks::c6_error_handling_tests_docs::TemperatureLog;
+    /// let mut moscow_weather = TemperatureLog::new("Moscow");
+    /// assert_eq!(moscow_weather.average(), None)
+    ///
+    /// let mut saratov_weather = TemperatureLog::new("Saratov");
+    /// saratov_weather.add_reading(2.0);
+    /// saratov_weather.add_reading(1.0);
+    /// saratov_weather.add_reading(0.0);
+    /// saratov_weather.add_reading(-2.0);
+    /// assert_eq!(saratov_weather.average(), 0.25);
+    /// ```
     pub fn average(&self) -> Option<f64> {
         if self.readings.is_empty() {
             return None;
